@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { logoutUser, setError, setLoading, setUser, setValidationError } from "../state/auth.slice";
+import { logoutUser, setAuthChecked, setError, setLoading, setUser, setValidationError } from "../state/auth.slice";
 import { getMe, login, logOut, register } from "../services/auth.api";
 
 
@@ -63,6 +63,7 @@ export function useAuth() {
             dispatch(setError(getErrorMessage(error, "Failed to fetch user data")))
         } finally {
             dispatch(setLoading(false))
+            dispatch(setAuthChecked(true))
         }
     }
 
