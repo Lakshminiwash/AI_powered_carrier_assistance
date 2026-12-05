@@ -41,7 +41,7 @@ export const Register = async (req, res, next) => {
         if (existingUser) {
             return res.status(400).json({
                 success: false,
-                message: "user with this email already already exist"
+                message: "user with this email already exist"
             })
         }
 
