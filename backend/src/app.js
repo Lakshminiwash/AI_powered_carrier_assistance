@@ -1,6 +1,7 @@
 import cookieParser from "cookie-parser";
 import express from "express"
-import authRouter from "./routes/authRoutes.js"
+import authRouter from "./routes/auth.routes.js"
+import interviewRouter from "./routes/interview.routes.js"
 import errorHandler from "./middlewares/globalErrorHandler.js";
 import cors from "cors"
 
@@ -17,6 +18,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 app.use("/api/auth/",authRouter)
+app.use("/api/interview",interviewRouter);
 
 app.use(errorHandler)
 
