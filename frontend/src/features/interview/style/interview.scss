@@ -14,6 +14,10 @@ $severity-high: #ff4d4d;
 $severity-medium: #f5a623;
 $severity-low: #3fb950;
 
+*::-webkit-scrollbar {
+    display: none;
+}
+
 // ── Page Shell ────────────────────────────────────────────────────────────────
 .interview-page {
     width: 100%;
@@ -36,8 +40,7 @@ $severity-low: #3fb950;
     background-color: $bg-card;
     border: 1px solid $border-color;
     border-radius: 1rem;
-    overflow: hidden;
-    min-height: calc(100vh - 3rem);
+    justify-content: space-between;
 }
 
 .interview-divider {
@@ -108,9 +111,13 @@ $severity-low: #3fb950;
     flex: 1;
     padding: 1.75rem 2rem;
     overflow-y: auto;
+    min-height: initial;
+    max-height: calc(100vh - 3rem);
+    padding-bottom: 5rem;
+    align-items: flex-start;
 
     section {
-        height: 100%;
+        min-height: 100%;
     }
 }
 

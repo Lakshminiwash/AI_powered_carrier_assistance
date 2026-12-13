@@ -1,9 +1,9 @@
-import {pdfParse} from "pdf-parse"
-import generateInterviewReport from "../services/ai.service";
-import interviewReportModel from "../models/interviewReport.model";
+import {PDFParse} from "pdf-parse"
+import generateInterviewReport from "../services/ai.service.js";
+import interviewReportModel from "../models/interviewReport.model.js";
 
 
-async function generateInterViewReportController(req,res) {
+export const generateInterViewReportController = async (req,res) =>{
     const resumeContent = await(new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
     const {selfDescription , jobDescription} = req.body
 
@@ -27,4 +27,27 @@ async function generateInterViewReportController(req,res) {
     })
 }
 
-export default generateInterViewReportController;
+export const getInterviewReportByIdController = async (req,res) => {
+    const {interviewId} = req.params
+    const interviewReport = await interviewReportModel.findOne({_id:interviewId,user:req.user.id})
+
+    if(!interviewReport){
+        return res.status(404).json({
+            message:"Interview report not found"
+        })
+    }
+
+    res.status(200).json({
+        message:"Interview report fetched successfully",
+        interviewReport
+    })
+}
+
+export const getAllInterviewReportsController = async(req,res) => {
+    const interviewReports = await interviewReportModel.find({user:req.user.id}).sort({createdAt:-1}).select("-resume -selfDescription -jobDescription -_V -technicalQuestions -behavioralQuestions -skillGaps -preparationPlan")
+
+    res.status(200).json({
+        message:"interviewReport fetched successfully",
+        interviewReports
+    })
+}

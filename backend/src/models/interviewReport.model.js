@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { string } from "zod"
 
 const technicalQuestionSchema = new mongoose.Schema({
     question: {
@@ -89,6 +90,10 @@ const interviewReportSchema = new mongoose.Schema({
     user:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"user"
+    },
+    title:{
+        type:string,
+        required:[true,"Job title is required"],
     }
 },{
     timestamps:true
