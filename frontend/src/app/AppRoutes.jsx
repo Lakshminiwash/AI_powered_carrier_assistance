@@ -20,7 +20,7 @@ export const routes = createBrowserRouter([
         element:<Protected><Home/></Protected>
     },
     {
-        path:"/interview",
+        path:"/interview/:interviewId",
         element:<Protected><Interview/></Protected>
     }
 ])

@@ -1,10 +1,16 @@
-import {PDFParse} from "pdf-parse"
+import { PDFParse } from "pdf-parse"
 import generateInterviewReport from "../services/ai.service.js";
 import interviewReportModel from "../models/interviewReport.model.js";
 
 
 export const generateInterViewReportController = async (req,res) =>{
-    const resumeContent = await(new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
+    const parser = new PDFParse({ data: req.file.buffer });
+    let resumeContent;
+    try {
+        resumeContent = await parser.getText();
+    } finally {
+        await parser.destroy();
+    }
     const {selfDescription , jobDescription} = req.body
 
     const interviewReportByAi = await generateInterviewReport({
