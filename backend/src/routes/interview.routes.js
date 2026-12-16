@@ -1,7 +1,7 @@
 import {Router} from "express"
 import { authenticateUser } from "../middlewares/authMiddleWare.js";
 import upload from "../middlewares/file.middleWare.js";
-import { generateInterViewReportController, getAllInterviewReportsController, getInterviewReportByIdController } from "../controllers/interview.controller.js";
+import { generateInterViewReportController, generateResumePdfController, getAllInterviewReportsController, getInterviewReportByIdController } from "../controllers/interview.controller.js";
 
 const interviewRouter = Router();
 
@@ -16,6 +16,8 @@ interviewRouter.post("/",authenticateUser,upload.single("resume"),generateInterV
 
 //api/interview/report/:interviewid
 interviewRouter.get("/report/:interivewid",authenticateUser,getInterviewReportByIdController)
+
+interviewRouter.post("/resume/pdf/:interviewReportId",authenticateUser,generateResumePdfController)
 
 //api/interview/
 interviewRouter.get("/",authenticateUser,getAllInterviewReportsController);
