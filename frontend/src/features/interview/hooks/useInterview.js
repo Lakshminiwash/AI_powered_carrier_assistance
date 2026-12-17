@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { setError, setLoading, setReport, setReports } from "../state/interview.slice";
-import { generateInterviewReport, getAllInterviewReports, getInterviewReportById } from "../service/interview.api";
+import { generateInterviewReport, generateResumePdf, getAllInterviewReports, getInterviewReportById } from "../service/interview.api";
 import { useEffect } from "react";
 
 function getErrorMessage(error, fallback) {
@@ -74,6 +74,27 @@ export function useInterview() {
         }
     }
 
+    async function getResumePdf(interviewReportId) {
+        try {
+            dispatch(setLoading(false))
+            dispatch(setError(null))
+            const data = await generateResumePdf({interviewReportId})
+            const url = window.URL.createObjectURL(new Blob([data],{type:"application/pdf"}))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download",`resume_${interviewReportId}.pdf`)
+            document.body.appendChild(link)
+            link.click
+            alert(data.message);
+        } catch (error) {
+            const message = getErrorMessage(error,"resume not found")
+            dispatch(setError(message))
+            alert(message)
+        }finally{
+            dispatch(setLoading(false));
+        }
+    }
+
     useEffect(() => {
         if (interviewId) {
             getReportById(interviewId)
@@ -82,5 +103,5 @@ export function useInterview() {
         }
     }, [ interviewId ])
 
-    return {generateReport,getReportById,getReports};
+    return {generateReport,getReportById,getReports,getResumePdf};
 }

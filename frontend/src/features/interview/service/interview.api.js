@@ -45,3 +45,15 @@ export const getAllInterviewReports = async () => {
     }
 }
 
+export const generateResumePdf = async ({ interviewReportId }) => {
+    try {
+        const response = await api.post(`/api/interivew/resume/pdf/${interviewReportId}`, null, {
+            responseType: "blob"
+        })
+        return response.data
+    } catch (error) {
+        throw error?.response
+    }
+}
+
+
