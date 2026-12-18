@@ -23,7 +23,6 @@ export function useAuth() {
             dispatch(setValidationError([]))
             const data = await register({ userName, email, password })
             dispatch(setUser(data.user))
-            alert(data.message)
             return data.user
         } catch (error) {
             const message = getErrorMessage(error, "Registration failed")
@@ -41,7 +40,6 @@ export function useAuth() {
             dispatch(setLoading(true))
             const data = await login({ email, password })
             dispatch(setUser(data.user))
-            alert(data.message)
             return data.user
 
         } catch (error) {
@@ -69,10 +67,18 @@ export function useAuth() {
 
     async function handleLogOut() {
         try {
+            dispatch(setError(null))
+            dispatch(setLoading(true))
             await logOut();
             dispatch(logoutUser())
+            return true
         } catch (error) {
-            console.log(error.message)
+            const message = getErrorMessage(error, "Logout failed")
+            dispatch(setError(message))
+            alert(message)
+            return false
+        } finally {
+            dispatch(setLoading(false))
         }
     }
 

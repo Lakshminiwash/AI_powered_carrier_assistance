@@ -3,24 +3,49 @@ import "../style/home.scss"
 import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useInterview } from "../hooks/useInterview";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 const Home = () => {
 
   const [jobDescription, setJobDescription] = useState("")
   const [selfDescription, setSelfDescription] = useState("")
+  const [resumeFile, setResumeFile] = useState(null)
 
   const loading = useSelector(state => state.interview.loading)
+  const authLoading = useSelector(state => state.auth.loading)
   const reports = useSelector(state => state.interview.reports)
 
   const { generateReport } = useInterview();
+  const { handleLogOut } = useAuth();
 
   const resumeInputRef = useRef();
   const navigate = useNavigate();
 
+  const handleResumeChange = (e) => {
+    if (resumeFile) return
+    const file = e.target.files?.[0]
+    if (file) {
+      setResumeFile(file)
+    }
+  }
+
+  const handleResumeDragOver = (e) => {
+    e.preventDefault()
+  }
+
+  const handleResumeDrop = (e) => {
+    e.preventDefault()
+    if (resumeFile) return
+    const file = e.dataTransfer?.files?.[0]
+    if (file) {
+      setResumeFile(file)
+    }
+  }
+
   const handleGenerateReport = async () => {
     try {
-      const resumeFile = resumeInputRef.current.files[0]
-      const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+      const selectedFile = resumeFile || resumeInputRef.current?.files?.[0]
+      const data = await generateReport({ jobDescription, selfDescription, resumeFile: selectedFile })
       if (data) {
         navigate(`/interview/${data._id}`)
       }
@@ -29,10 +54,20 @@ const Home = () => {
     }
   }
 
+  const isResumeUploaded = Boolean(resumeFile)
+  const formatFileSize = (bytes) => {
+    if (!bytes) return ""
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  }
+
   if (loading) {
     return (
-      <main className='loading-screen'>
+      <main className='loading-screen' role='status' aria-live='polite'>
+        <div className='loading-screen__spinner' aria-hidden='true' />
         <h1>Loading your interview plan...</h1>
+        <p className='loading-screen__subtitle'>Preparing your questions and personalized roadmap</p>
       </main>
     )
   }
@@ -42,8 +77,20 @@ const Home = () => {
 
       {/* Page Header */}
       <header className='page-header'>
-        <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
-        <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
+        <div className='page-header__content'>
+          <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
+          <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
+        </div>
+        <button
+          type='button'
+          className='logout-btn'
+          aria-label={authLoading ? 'Logging out' : 'Logout'}
+          onClick={handleLogOut}
+          disabled={authLoading}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+          {authLoading ? 'Logging out...' : 'Logout'}
+        </button>
       </header>
 
       {/* Main Card */}
@@ -65,7 +112,7 @@ const Home = () => {
               placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
               maxLength={5000}
             />
-            <div className='char-counter'>0 / 5000 chars</div>
+            <div className='char-counter' aria-live='polite'>{jobDescription.length} / 5000 chars</div>
           </div>
           {/* Vertical Divider */}
           <div className='panel-divider' />
@@ -83,15 +130,47 @@ const Home = () => {
             <div className='upload-section'>
               <label className='section-label'>
                 Upload Resume
-                <span className='badge badge--best'>Best Results</span>
+                {isResumeUploaded ? (
+                  <span className='badge badge--uploaded'>Uploaded</span>
+                ) : (
+                  <span className='badge badge--best'>Best Results</span>
+                )}
               </label>
-              <label className='dropzone' htmlFor='resume'>
-                <span className='dropzone__icon'>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
-                </span>
-                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
-                <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
-                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf,.docx' />
+              <label
+                className={`dropzone ${isResumeUploaded ? 'dropzone--uploaded' : ''}`}
+                htmlFor={isResumeUploaded ? undefined : 'resume'}
+                aria-disabled={isResumeUploaded}
+                onDragOver={handleResumeDragOver}
+                onDrop={handleResumeDrop}
+              >
+                {isResumeUploaded ? (
+                  <>
+                    <span className='dropzone__icon dropzone__icon--uploaded'>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+                    </span>
+                    <p className='dropzone__title'>File uploaded successfully</p>
+                    <p className='dropzone__filename'>{resumeFile.name}{resumeFile.size ? ` (${formatFileSize(resumeFile.size)})` : ''}</p>
+                    <p className='dropzone__subtitle dropzone__subtitle--locked'>Already uploaded &mdash; you cannot upload again</p>
+                  </>
+                ) : (
+                  <>
+                    <span className='dropzone__icon'>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
+                    </span>
+                    <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
+                    <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
+                  </>
+                )}
+                <input
+                  ref={resumeInputRef}
+                  hidden
+                  type='file'
+                  id='resume'
+                  name='resume'
+                  accept='.pdf,.docx'
+                  disabled={isResumeUploaded}
+                  onChange={handleResumeChange}
+                />
               </label>
             </div>
 
@@ -139,9 +218,13 @@ const Home = () => {
           <ul className='reports-list'>
             {reports.map(report => (
               <li key={report._id} className='report-item' onClick={() => navigate(`/interview/${report._id}`)}>
-                <h3>{report.title || 'Untitled Position'}</h3>
+                <div className='report-item__top'>
+                  <h3>{report.title || 'Interview Role'}</h3>
+                  <span className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
+                    {report.matchScore}% Match
+                  </span>
+                </div>
                 <p className='report-meta'>Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
-                <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>Match Score: {report.matchScore}%</p>
               </li>
             ))}
           </ul>

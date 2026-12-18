@@ -15,7 +15,7 @@ const interviewRouter = Router();
 interviewRouter.post("/",authenticateUser,upload.single("resume"),generateInterViewReportController)
 
 //api/interview/report/:interviewid
-interviewRouter.get("/report/:interivewid",authenticateUser,getInterviewReportByIdController)
+interviewRouter.get("/report/:interviewId",authenticateUser,getInterviewReportByIdController)
 
 interviewRouter.post("/resume/pdf/:interviewReportId",authenticateUser,generateResumePdfController)
 

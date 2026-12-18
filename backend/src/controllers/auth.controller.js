@@ -135,8 +135,8 @@ export const logOut = async (req, res, next) => {
 
         res.clearCookie("token", {
             httpOnly: true,
-            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            secure: process.env.NODE_ENV === "production",
+            sameSite: config.NODE_ENV === "production" ? "none" : "lax",
+            secure: config.NODE_ENV === "production",
             path: "/"
         })
 

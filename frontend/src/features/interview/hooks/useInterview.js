@@ -14,6 +14,26 @@ function getErrorMessage(error, fallback) {
     return typeof message === "string" ? message : fallback;
 }
 
+async function getResumeErrorMessage(error) {
+    const responseData = error?.data
+    if (responseData instanceof Blob) {
+        const responseText = await responseData.text()
+        try {
+            const responseJson = JSON.parse(responseText)
+            if (typeof responseJson?.message === "string") {
+                return responseJson.message
+            }
+        } catch {
+            // Use the HTTP status when the server response isn't JSON.
+        }
+    }
+
+    return getErrorMessage(
+        error,
+        error?.status ? `Resume download failed (HTTP ${error.status})` : "Resume download failed"
+    )
+}
+
 export function useInterview() {
     const dispatch = useDispatch()
 
@@ -29,7 +49,6 @@ export function useInterview() {
             dispatch(setError(null))
             const data = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
             dispatch(setReport(data.interviewReport))
-            alert(data.message)
             return data.interviewReport
         } catch (error) {
             const message = getErrorMessage(error, "Report generation failed")
@@ -40,13 +59,12 @@ export function useInterview() {
         }
     }
 
-    async function getReportById({interviewId}) {
+    async function getReportById(interviewId) {
         try {
             dispatch(setLoading(true))
             dispatch(setError(null))
             const data = await getInterviewReportById(interviewId)
             dispatch(setReport(data.interviewReport))
-            alert(data.message)
             return data.interviewReport
         } catch (error) {
             const message = getErrorMessage(error, "Report not found")
@@ -63,12 +81,10 @@ export function useInterview() {
             dispatch(setError(null))
             const data = await getAllInterviewReports()
             dispatch(setReports(data.interviewReports))
-            alert(data.message)
             return data.interviewReports
         } catch (error) {
             const message = getErrorMessage(error,"Reports not found")
             dispatch(setError(message))
-            alert(message)
         } finally{
             dispatch(setLoading(false))
         }
@@ -84,10 +100,11 @@ export function useInterview() {
             link.href = url
             link.setAttribute("download",`resume_${interviewReportId}.pdf`)
             document.body.appendChild(link)
-            link.click
-            alert(data.message);
+            link.click()
+            link.remove()
+            window.setTimeout(() => window.URL.revokeObjectURL(url), 0)
         } catch (error) {
-            const message = getErrorMessage(error,"resume not found")
+            const message = await getResumeErrorMessage(error)
             dispatch(setError(message))
             alert(message)
         }finally{

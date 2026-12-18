@@ -43,6 +43,6 @@ export async function logOut() {
         const response = await api.post("/api/auth/logOut")
         return response.data
     } catch (error) {
-        throw error?.response
+        throw error?.response || error
     }
 }
