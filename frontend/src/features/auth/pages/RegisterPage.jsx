@@ -28,10 +28,6 @@ const RegisterPage = () => {
       }
   }
 
-   if(loading){
-        return (<main><h1>Loading.......</h1></main>)
-    }
-
     return (
         <main>
             <div className="form-container">
@@ -58,7 +54,9 @@ const RegisterPage = () => {
                             type="password" id="password" name='password' value={password} placeholder='Enter required password' />
                     </div>
 
-                    <button className='button primary-button' >Register</button>
+                    <button className='button primary-button' type="submit" disabled={loading}>
+                        {loading ? "Loading..." : "Register"}
+                    </button>
 
                 </form>
 

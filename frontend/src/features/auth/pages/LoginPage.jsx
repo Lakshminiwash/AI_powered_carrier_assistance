@@ -27,11 +27,6 @@ const LoginPage = () => {
     }
   }
 
-  if (loading) {
-    return (<main><h1>Loading.......</h1></main>)
-  }
-
-
   return (
     <main>
       <div className="form-container">
@@ -49,7 +44,9 @@ const LoginPage = () => {
               onChange={(e) => { setPassword(e.target.value) }}
               type="password" id="password" name='password' value={password} required placeholder='Enter password' />
           </div>
-          <button className='button primary-button' >Login</button>
+          <button className='button primary-button' type="submit" disabled={loading}>
+            {loading ? "Loading..." : "Login"}
+          </button>
         </form>
         <p>Don't have an account? <Link to={"/register"} >Register</Link> </p>
       </div>

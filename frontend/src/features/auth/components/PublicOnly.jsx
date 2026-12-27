@@ -4,9 +4,8 @@ import { Navigate } from "react-router";
 const PublicOnly = ({ children }) => {
     const user = useSelector(state => state.auth.user)
     const authChecked = useSelector(state => state.auth.authChecked)
-    const loading = useSelector(state => state.auth.loading)
 
-    if (!authChecked || loading) {
+    if (!authChecked) {
         return (<main><h1>Loading...</h1></main>)
     }
 
