@@ -23,6 +23,7 @@ async function generateToken(user, res, message) {
     return res.status(201).json({
         message,
         success: true,
+        token,
         user: {
             id: user._id,
             email: user.email,
@@ -113,7 +114,9 @@ export const getMe = async (req, res, next) => {
 // logout
 export const logOut = async (req, res, next) => {
     try {
-        const token = req.cookies?.token;
+        const authHeader = req.headers.authorization;
+        const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+        const token = req.cookies?.token || bearerToken;
 
         if (!token) {
             return res.status(401).json({
