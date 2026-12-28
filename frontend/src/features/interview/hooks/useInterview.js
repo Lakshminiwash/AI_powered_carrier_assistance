@@ -102,7 +102,7 @@ export function useInterview() {
             document.body.appendChild(link)
             link.click()
             link.remove()
-            window.setTimeout(() => window.URL.revokeObjectURL(url), 0)
+            window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
         } catch (error) {
             const message = await getResumeErrorMessage(error)
             dispatch(setError(message))

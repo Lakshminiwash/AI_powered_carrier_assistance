@@ -98,12 +98,14 @@ export const generateResumePdfController = async (req,res) => {
 
     const {resume, jobDescription, selfDescription} = interviewReport
 
-    const pdfBuffer = await generateResumePdf({resume,jobDescription,selfDescription})
+    const rawPdf = await generateResumePdf({resume,jobDescription,selfDescription})
+    const pdfBuffer = Buffer.from(rawPdf)
 
     res.set({
         "Content-Type" : "application/pdf",
-        "Content-Disposition" : `attachment;filename=resume_${interviewReportId}.pdf`
+        "Content-Disposition" : `attachment; filename="resume_${interviewReportId}.pdf"`,
+        "Content-Length" : pdfBuffer.length
     })
 
-    res.send(pdfBuffer);
+    return res.end(pdfBuffer);
 }
