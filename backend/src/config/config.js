@@ -1,9 +1,6 @@
 import dotenv from "dotenv"
 dotenv.config();
 
-if(!process.env.PORT){
-    throw new Error("PORT is not defined in the environment variable");
-}
 if(!process.env.MONGO_URI){
     throw new Error("MONGO_URI is not defined in the environment variable");
 }
@@ -21,8 +18,9 @@ const defaultGeminiModels = [
 ]
 
 export const config = {
-    PORT : process.env.PORT,
-    NODE_ENV: process.env.NODE_ENV,
+    PORT : process.env.PORT || 3000,
+    NODE_ENV: process.env.NODE_ENV || "development",
+    FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",
     MONGO_URI : process.env.MONGO_URI,
     JWT_SECRET: process.env.JWT_SECRET,
     GEMINI_API_KEY:process.env.GEMINI_API_KEY,

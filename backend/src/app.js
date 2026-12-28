@@ -4,18 +4,33 @@ import authRouter from "./routes/auth.routes.js"
 import interviewRouter from "./routes/interview.routes.js"
 import errorHandler from "./middlewares/globalErrorHandler.js";
 import cors from "cors"
+import { config } from "./config/config.js";
 
 const app = express()
 
+const allowedOrigins = config.FRONTEND_URL
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
 app.use(cors({
-    origin: "http://localhost:5173", // Aapke React frontend ka URL (Vite ka default port 5173 hota hai, apne hisab se change kar lena)
-    credentials: true,              // Cookies/Authorization headers allow karne ke liye
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+            return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json())
 app.use(cookieParser())
+
+app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 app.use("/api/auth/",authRouter)
 app.use("/api/interview",interviewRouter);
