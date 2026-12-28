@@ -1,9 +1,36 @@
-import { PDFParse } from "pdf-parse"
 import { generateInterviewReport, generateResumePdf } from "../services/ai.service.js";
 import interviewReportModel from "../models/interviewReport.model.js";
 
+function ensurePdfPolyfills() {
+    if (typeof globalThis.DOMMatrix === "undefined") {
+        globalThis.DOMMatrix = class DOMMatrix {
+            constructor() {
+                this.a = 1; this.b = 0; this.c = 0;
+                this.d = 1; this.e = 0; this.f = 0;
+            }
+            multiply() { return this; }
+            translate() { return this; }
+            scale() { return this; }
+            inverse() { return this; }
+            transformPoint(p = { x: 0, y: 0 }) { return p; }
+        };
+    }
+    if (typeof globalThis.ImageData === "undefined") {
+        globalThis.ImageData = class ImageData {};
+    }
+    if (typeof globalThis.Path2D === "undefined") {
+        globalThis.Path2D = class Path2D {};
+    }
+}
+
+async function getPDFParse() {
+    ensurePdfPolyfills();
+    const { PDFParse } = await import("pdf-parse");
+    return PDFParse;
+}
 
 export const generateInterViewReportController = async (req, res) => {
+    const PDFParse = await getPDFParse();
     const parser = new PDFParse({ data: req.file.buffer });
     let resumeContent;
     try {
