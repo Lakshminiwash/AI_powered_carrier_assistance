@@ -9,14 +9,22 @@ import connectToDb from "./config/db.js";
 
 const app = express()
 
-const allowedOrigins = config.FRONTEND_URL
+const defaultOrigins = [
+    "http://localhost:5173",
+    "https://ai-powered-carrier-assistance-yu9v.vercel.app"
+];
+
+const envOrigins = (config.FRONTEND_URL || "")
     .split(",")
-    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .map((origin) => origin.trim().replace(/^["']|["']$/g, "").replace(/\/$/, ""))
     .filter(Boolean);
+
+const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+        const normalizedOrigin = origin ? origin.replace(/\/$/, "") : "";
+        if (!origin || allowedOrigins.includes(normalizedOrigin)) {
             return callback(null, true);
         }
         console.warn("CORS blocked:", { origin, allowedOrigins });
