@@ -5,6 +5,7 @@ import interviewRouter from "./routes/interview.routes.js"
 import errorHandler from "./middlewares/globalErrorHandler.js";
 import cors from "cors"
 import { config } from "./config/config.js";
+import connectToDb from "./config/db.js";
 
 const app = express()
 
@@ -31,6 +32,21 @@ app.use(cookieParser())
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok" });
+});
+
+app.use(async (req, res, next) => {
+    if (req.method === "OPTIONS") return next();
+    try {
+        await connectToDb();
+        next();
+    } catch (error) {
+        console.error("DB connection error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Database connection failed",
+            error: error.message
+        });
+    }
 });
 
 app.use("/api/auth/",authRouter)
