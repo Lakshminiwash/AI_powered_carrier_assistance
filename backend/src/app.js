@@ -18,7 +18,8 @@ app.use(cors({
         if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
             return callback(null, true);
         }
-        return callback(new Error(`CORS blocked for origin: ${origin}`));
+        console.warn("CORS blocked:", { origin, allowedOrigins });
+        return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
