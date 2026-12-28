@@ -1,6 +1,6 @@
 import {Router} from "express"
 import { authenticateUser } from "../middlewares/authMiddleWare.js";
-import upload from "../middlewares/file.middleWare.js";
+import upload from "../middlewares/file.middleware.js";
 import { generateInterViewReportController, generateResumePdfController, getAllInterviewReportsController, getInterviewReportByIdController } from "../controllers/interview.controller.js";
 
 const interviewRouter = Router();
