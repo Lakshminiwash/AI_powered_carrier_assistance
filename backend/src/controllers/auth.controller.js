@@ -52,7 +52,7 @@ export const Register = async (req, res, next) => {
             password
         })
 
-        return generateToken(user, res, "user registered successfully")
+        return await generateToken(user, res, "user registered successfully")
 
     } catch (error) {
         next(error)
@@ -81,7 +81,7 @@ export const Login = async (req, res, next) => {
             })
         }
 
-        return generateToken(user, res, "user logged in successfully")
+        return await generateToken(user, res, "user logged in successfully")
 
     } catch (error) {
         next(error)
